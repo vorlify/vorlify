@@ -1,33 +1,58 @@
-const SUPABASE_URL = "https://qwwlygypjwzqlhpjftam.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Zn_BhDdvtDketAbcjeDwCQ_OepUWfHx";
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vorlify Store - Top Up</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Vorlify Store</h1>
+    <a href="game.html" class="link-game">Main Game</a>
+  </header>
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <main>
+    <section class="kartu-besar">
+      <h2>Top Up Cepat</h2>
+      <p class="sub">Pilih nominal, isi ID, lalu kirim pesanan.</p>
 
-document.getElementById("form-order").addEventListener("submit", async function (e) {
-  e.preventDefault();
+      <form id="form-order">
+        <label>Game
+          <select id="game" required>
+            <option value="Free Fire">Free Fire</option>
+            <option value="Mobile Legends">Mobile Legends</option>
+            <option value="PUBG Mobile">PUBG Mobile</option>
+          </select>
+        </label>
 
-  const hasil = document.getElementById("hasil");
-  const tombol = e.target.querySelector("button");
-  tombol.disabled = true;
+        <label>ID Game
+          <input id="id-game" type="text" placeholder="Masukkan ID game" required>
+        </label>
 
-  const id = crypto.randomUUID();
-  const { error } = await sb.from("orders").insert({
-    id,
-    game: document.getElementById("game").value,
-    id_game: document.getElementById("id-game").value.trim(),
-    nominal: Number(document.getElementById("nominal").value),
-    nama: document.getElementById("nama").value.trim() || "-",
-    status: "pending",
-  });
+        <label>Nominal
+          <select id="nominal" required>
+            <option value="10000">Rp 10.000</option>
+            <option value="25000">Rp 25.000</option>
+            <option value="50000">Rp 50.000</option>
+            <option value="100000">Rp 100.000</option>
+          </select>
+        </label>
 
-  tombol.disabled = false;
-  hasil.hidden = false;
+        <label>Nama Kamu (opsional)
+          <input id="nama" type="text" placeholder="Nama pembeli">
+        </label>
 
-  if (error) {
-    hasil.textContent = "Gagal mengirim pesanan. Coba lagi.";
-    return;
-  }
+        <button type="submit" class="tombol-utama">Kirim Pesanan</button>
+      </form>
 
-  hasil.textContent = "Pesanan terkirim! Kode pesanan: " + id.slice(0, 8).toUpperCase() + ". Admin akan menghubungi kamu untuk pembayaran.";
-  e.target.reset();
-});
+      <p id="hasil" class="hasil" hidden></p>
+    </section>
+
+    <section class="cara-bayar">
+      <h3>Cara Bayar</h3>
+      <ol>
+        <li>Kirim pesanan di atas.</li>
+        <li>Admin akan memberikan rekening atau QRIS untuk pembayaran.</li>
+        <li>Pesanan dipros
