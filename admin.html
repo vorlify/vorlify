@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Pesanan</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .pesanan { background: #1d1d1d; border-radius: 10px; padding: 1rem; margin-bottom: 0.8rem; font-size: 0.9rem; }
+    .aksi { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+    .aksi button { flex: 1; padding: 0.6rem; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
+    .setuju { background: #2a8; }
+    .tolak { background: #c33; }
+    .status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header class="topbar"><h1>Admin Pesanan</h1><button id="keluar" hidden>Kelua
