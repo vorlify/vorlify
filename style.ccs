@@ -1,95 +1,235 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap");
+
+:root {
+  --merah: #ff3b3b;
+  --oranye: #ff8a3d;
+  --bg: #0b0b12;
+  --kartu: #16161f;
+  --teks: #f3f3f7;
+  --redup: #9a9aab;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: system-ui, sans-serif;
-  background: #111;
-  color: #f2f2f2;
+  font-family: "Poppins", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--teks);
   line-height: 1.5;
   min-height: 100vh;
 }
 
+/* Header */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
-  background: #1b1b1b;
-  border-bottom: 2px solid #d33;
+  padding: 0.9rem 1.2rem;
+  background: rgba(11, 11, 18, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #222;
+}
+.topbar h1 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--merah), var(--oranye));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.link-game {
+  font-size: 0.85rem;
+  color: var(--teks);
+  text-decoration: none;
+  border: 1px solid #333;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
 }
 
-.topbar h1 { font-size: 1.3rem; color: #f55; }
-.link-game { color: #fc6; text-decoration: none; font-weight: bold; }
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 2.5rem 1.2rem 2rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 59, 59, 0.35), transparent 60%),
+    var(--bg);
+}
+.hero h2 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.hero p { color: var(--redup); margin-top: 0.5rem; font-size: 0.95rem; }
+.badge {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 138, 61, 0.15);
+  color: var(--oranye);
+  font-weight: 600;
+}
 
+/* Layout */
 main {
-  max-width: 480px;
+  max-width: 560px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0 1rem 2rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.2rem;
 }
 
-.kartu-besar, .cara-bayar {
-  background: #1d1d1d;
+.kartu-besar, .bagian {
+  background: var(--kartu);
+  border: 1px solid #242433;
+  border-radius: 16px;
+  padding: 1.3rem;
+}
+
+h2 { font-size: 1.2rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; }
+.sub { font-size: 0.85rem; color: var(--redup); margin: 0.2rem 0 1rem; }
+
+/* Kategori game */
+.tab {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+.tab button {
+  flex: none;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #333;
+  background: transparent;
+  color: var(--teks);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.tab button.aktif {
+  background: var(--merah);
+  border-color: var(--merah);
+  color: #fff;
+}
+
+/* Daftar game */
+.daftar-game {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.game-kartu {
+  background: #1c1c28;
+  border: 1px solid #2a2a3a;
   border-radius: 12px;
-  padding: 1.25rem;
+  padding: 1rem 0.8rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
 }
+.game-kartu:hover, .game-kartu.aktif { border-color: var(--oranye); transform: translateY(-2px); }
+.game-ikon { font-size: 2rem; margin-bottom: 0.4rem; }
+.game-kartu strong { display: block; font-size: 0.95rem; }
+.game-kartu small { color: var(--redup); font-size: 0.75rem; }
 
-h2 { font-size: 1.3rem; margin-bottom: 0.3rem; }
-h3 { margin-bottom: 0.5rem; }
-.sub, .catatan { font-size: 0.85rem; opacity: 0.7; margin-bottom: 1rem; }
-.cara-bayar ol { padding-left: 1.2rem; font-size: 0.9rem; }
-
+/* Form */
 form { display: flex; flex-direction: column; gap: 0.9rem; }
-
 label {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.9rem;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--redup);
 }
-
 input, select {
-  padding: 0.7rem;
-  border-radius: 8px;
-  border: 1px solid #333;
-  background: #0d0d0d;
-  color: #fff;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #2c2c3d;
+  background: #0e0e15;
+  color: var(--teks);
+  font-family: inherit;
   font-size: 1rem;
+}
+input:focus, select:focus { outline: none; border-color: var(--oranye); }
+
+.nominal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.nominal-grid input { position: absolute; opacity: 0; pointer-events: none; }
+.nominal-grid label {
+  flex-direction: row;
+  justify-content: center;
+  padding: 0.8rem;
+  border: 1px solid #2c2c3d;
+  border-radius: 10px;
+  color: var(--teks);
+  cursor: pointer;
+  font-weight: 600;
+}
+.nominal-grid input:checked + span { color: #fff; }
+.nominal-grid label:has(input:checked) {
+  border-color: var(--oranye);
+  background: rgba(255, 138, 61, 0.12);
 }
 
 .tombol-utama {
-  padding: 0.9rem;
+  padding: 0.95rem;
   border: none;
-  border-radius: 8px;
-  background: #d33;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--merah), var(--oranye));
   color: #fff;
-  font-weight: bold;
+  font-family: inherit;
+  font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
 }
-
 .tombol-utama:disabled { opacity: 0.5; }
 
 .tombol-cs {
   display: block;
   text-align: center;
   margin-top: 1rem;
-  padding: 0.8rem;
-  border-radius: 8px;
-  border: 1px solid #2a8;
-  color: #2a8;
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px solid #25d366;
+  color: #25d366;
   text-decoration: none;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .hasil {
   margin-top: 1rem;
-  padding: 0.8rem;
-  border-radius: 8px;
-  background: #132;
-  color: #9f9;
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: rgba(37, 211, 102, 0.12);
+  color: #8ff0b2;
   font-size: 0.9rem;
 }
 
-footer { text-align: center; font-size: 0.8rem; opacity: 0.6; padding: 2rem 1rem; }
+/* Cara bayar & FAQ */
+.cara-bayar ol { padding-left: 1.2rem; font-size: 0.9rem; color: var(--redup); }
+.cara-bayar li + li { margin-top: 0.4rem; }
+
+details {
+  border-top: 1px solid #242433;
+  padding: 0.7rem 0;
+  font-size: 0.9rem;
+}
+details summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: 0.4rem; color: var(--redup); }
+
+footer {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--redup);
+  padding: 2rem 1rem;
+}
