@@ -3,20 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NAMA_BRAND - Top Up</title>
+  <title>Vorlify Store - Top Up</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header class="topbar">
-    <h1>NAMA_BRAND</h1>
+    <h1>VORLIFY STORE</h1>
     <a href="game.html" class="link-game">Main Game</a>
   </header>
 
+  <section class="hero">
+    <span class="badge">Proses cepat</span>
+    <h2>Top up game favoritmu,<br>tanpa ribet.</h2>
+    <p>Pilih game, pilih nominal, kirim pesanan. Admin kami proses setelah pembayaran.</p>
+  </section>
+
   <main>
+    <section class="bagian">
+      <h2>Pilih Game</h2>
+      <p class="sub">Ketuk game untuk memilih.</p>
+
+      <div class="tab">
+        <button class="aktif" data-kat="semua">Semua</button>
+        <button data-kat="mobile">Mobile</button>
+        <button data-kat="pc">PC</button>
+      </div>
+
+      <div class="daftar-game">
+        <div class="game-kartu aktif" data-game="Free Fire" data-kat="mobile">
+          <div class="game-ikon">🔥</div>
+          <strong>Free Fire</strong>
+          <small>Diamond</small>
+        </div>
+        <div class="game-kartu" data-game="Mobile Legends" data-kat="mobile">
+          <div class="game-ikon">⚔️</div>
+          <strong>Mobile Legends</strong>
+          <small>Diamond</small>
+        </div>
+        <div class="game-kartu" data-game="PUBG Mobile" data-kat="mobile">
+          <div class="game-ikon">🎯</div>
+          <strong>PUBG Mobile</strong>
+          <small>UC</small>
+        </div>
+        <div class="game-kartu" data-game="Valorant" data-kat="pc">
+          <div class="game-ikon">🎮</div>
+          <strong>Valorant</strong>
+          <small>Points</small>
+        </div>
+      </div>
+    </section>
+
     <section class="kartu-besar">
-      <h2>Top Up Cepat</h2>
-      <p class="sub">Pilih nominal, isi ID, lalu kirim pesanan.</p>
+      <h2>Form Pesanan</h2>
+      <p class="sub">Isi data dengan benar. Kesalahan ID menjadi tanggung jawab pembeli.</p>
 
       <form id="form-order">
         <label>Game
@@ -24,8 +64,94 @@
             <option value="Free Fire">Free Fire</option>
             <option value="Mobile Legends">Mobile Legends</option>
             <option value="PUBG Mobile">PUBG Mobile</option>
+            <option value="Valorant">Valorant</option>
           </select>
         </label>
 
         <label>ID Game
-          <input id="id-game" type="text" pl
+          <input id="id-game" type="text" placeholder="Masukkan ID game" required>
+        </label>
+
+        <label>Nominal</label>
+        <div class="nominal-grid">
+          <label><input type="radio" name="nominal-pilih" value="10000" checked><span>Rp 10.000</span></label>
+          <label><input type="radio" name="nominal-pilih" value="25000"><span>Rp 25.000</span></label>
+          <label><input type="radio" name="nominal-pilih" value="50000"><span>Rp 50.000</span></label>
+          <label><input type="radio" name="nominal-pilih" value="100000"><span>Rp 100.000</span></label>
+        </div>
+        <input type="hidden" id="nominal" value="10000">
+
+        <label>Nama Kamu (opsional)
+          <input id="nama" type="text" placeholder="Nama pembeli">
+        </label>
+
+        <button type="submit" class="tombol-utama">Kirim Pesanan</button>
+      </form>
+
+      <p id="hasil" class="hasil" hidden></p>
+    </section>
+
+    <section class="bagian cara-bayar">
+      <h3>Cara Pesan</h3>
+      <ol>
+        <li>Kirim pesanan lewat form di atas.</li>
+        <li>Admin akan memberikan rekening atau QRIS untuk pembayaran.</li>
+        <li>Pesanan diproses setelah pembayaran diterima.</li>
+      </ol>
+      <a href="https://wa.me/19515691979?text=Halo%20CS%2C%20saya%20mau%20tanya%20pesanan" class="tombol-cs" target="_blank">Hubungi CS</a>
+    </section>
+
+    <section class="bagian">
+      <h3>Pertanyaan Umum</h3>
+      <details>
+        <summary>Berapa lama pesanan diproses?</summary>
+        <p>Biasanya beberapa menit setelah pembayaran diterima admin.</p>
+      </details>
+      <details>
+        <summary>Bagaimana kalau ID salah?</summary>
+        <p>Hubungi CS segera sebelum pesanan diproses. Kesalahan ID setelah diproses tidak bisa dikembalikan.</p>
+      </details>
+      <details>
+        <summary>Metode pembayaran apa saja?</summary>
+        <p>Admin akan memberikan rekening atau QRIS setelah pesanan dikirim.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer><p>&copy; Vorlify Store</p></footer>
+
+  <script>
+    // Pilih game dari kartu
+    const kartuGame = document.querySelectorAll(".game-kartu");
+    const selectGame = document.getElementById("game");
+
+    kartuGame.forEach((k) => {
+      k.addEventListener("click", () => {
+        kartuGame.forEach((x) => x.classList.remove("aktif"));
+        k.classList.add("aktif");
+        selectGame.value = k.dataset.game;
+      });
+    });
+
+    // Filter kategori
+    document.querySelectorAll(".tab button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab button").forEach((b) => b.classList.remove("aktif"));
+        btn.classList.add("aktif");
+        const kat = btn.dataset.kat;
+        kartuGame.forEach((k) => {
+          k.style.display = kat === "semua" || k.dataset.kat === kat ? "" : "none";
+        });
+      });
+    });
+
+    // Sinkronkan pilihan nominal ke input hidden
+    document.querySelectorAll('input[name="nominal-pilih"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        document.getElementById("nominal").value = r.value;
+      });
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
