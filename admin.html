@@ -2,208 +2,254 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin - Vorlify</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vorlify Store</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    .aksi { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
-    .aksi button {
-      flex: 1 1 30%;
-      padding: 0.6rem;
-      border: none;
-      border-radius: 10px;
-      color: #fff;
-      font-weight: 700;
-      font-family: inherit;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .setuju { background: #2a8; }
-    .proses { background: #4d7cff; }
-    .selesai { background: #7a5cff; }
-    .tolak { background: #c33; }
-    .kecil { color: var(--redup); font-size: 0.8rem; }
-    .bukti-img { width: 100%; border-radius: 12px; margin-top: 0.5rem; }
-    .daftar { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
-  </style>
 </head>
 <body>
-  <header class="topbar">
-    <h1>ADMIN</h1>
-    <button id="keluar" class="tombol-kecil" type="button" hidden>Keluar</button>
-  </header>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
 
-  <main>
-    <section id="login-box" class="kartu-besar">
+  <section id="layar-auth" class="auth" hidden>
+    <div class="auth-kartu">
+      <h1 class="logo">VORLIFY</h1>
+      <p class="sub tengah">Top up game, deposit, dan koin dalam satu tempat.</p>
+
+      <div class="segmen">
+        <button id="tab-login" class="aktif" type="button">Masuk</button>
+        <button id="tab-daftar" type="button">Daftar</button>
+      </div>
+
       <form id="form-login">
-        <label>Email <input id="email" type="email" required></label>
-        <label>Password <input id="password" type="password" required></label>
+        <label>Email <input id="login-email" type="email" required></label>
+        <label>Password <input id="login-password" type="password" required></label>
         <button type="submit" class="tombol-utama">Masuk</button>
       </form>
-      <p id="pesan-login" class="hasil" hidden></p>
-    </section>
 
-    <section id="panel" hidden>
-      <div class="segmen">
-        <button id="tab-pesanan" class="aktif" type="button">Pesanan</button>
-        <button id="tab-deposit" type="button">Deposit</button>
-      </div>
-      <div id="daftar-pesanan" class="daftar"></div>
-      <div id="daftar-deposit" class="daftar" hidden></div>
-    </section>
-  </main>
+      <form id="form-daftar" hidden>
+        <label>Username <input id="daftar-username" type="text" minlength="3" required></label>
+        <label>Email <input id="daftar-email" type="email" required></label>
+        <label>Password (minimal 6 karakter) <input id="daftar-password" type="password" minlength="6" required></label>
+        <button type="submit" class="tombol-utama">Daftar</button>
+      </form>
 
-  <script>
-    const SUPABASE_URL = "https://qwwlygypjwzqlhpjftam.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_Zn_BhDdvtDketAbcjeDwCQ_OepUWfHx";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      <p id="auth-pesan" class="hasil" hidden></p>
+    </div>
+  </section>
 
-    const $ = (id) => document.getElementById(id);
-    const rupiah = (n) => "Rp " + Number(n).toLocaleString("id-ID");
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const kode = (id) => String(id).slice(0, 8).toUpperCase();
-    const LABEL = {
-      pending: "Menunggu bukti",
-      bukti_masuk: "Bukti masuk",
-      approved: "Sedang diproses",
-      selesai: "Selesai",
-      declined: "Ditolak"
-    };
+  <div id="layar-app" hidden>
+    <header class="topbar">
+      <button id="tombol-menu" class="ikon-btn" type="button" aria-label="Menu">☰</button>
+      <h1>VORLIFY</h1>
+      <span id="info-user" class="info-user"></span>
+    </header>
 
-    // ===== LOGIN =====
-    async function cekAdmin() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return false;
-      const { data } = await sb.from("profiles").select("role").eq("id", user.id).single();
-      return !!data && data.role === "admin";
-    }
+    <nav id="drawer" class="drawer" hidden>
+      <p class="drawer-judul">Menu</p>
+      <button class="menu-item" data-halaman="beranda" type="button">Beranda</button>
+      <button class="menu-item" data-halaman="topup" type="button">Top Up Game</button>
+      <button class="menu-item" data-halaman="game" type="button">Menu Game</button>
+      <button class="menu-item" data-halaman="pesanan" type="button">Pesanan Saya</button>
+      <button class="menu-item" data-halaman="deposit" type="button">Deposit Uang</button>
+      <button class="menu-item" data-halaman="tukar" type="button">Tukar ke Koin Game</button>
+      <button class="menu-item" data-halaman="akun" type="button">Akun Saya</button>
+      <button class="menu-item" data-halaman="syarat" type="button">Syarat & Ketentuan</button>
+      <button id="tombol-keluar" class="menu-item keluar" type="button">Keluar</button>
+    </nav>
 
-    async function masuk() {
-      if (!(await cekAdmin())) {
-        await sb.auth.signOut();
-        $("pesan-login").hidden = false;
-        $("pesan-login").textContent = "Akun ini bukan admin.";
-        return;
-      }
-      $("login-box").hidden = true;
-      $("panel").hidden = false;
-      $("keluar").hidden = false;
-      muatPesanan();
-      muatDeposit();
-    }
+    <main>
+      <section id="halaman-beranda" class="halaman">
+        <div class="profil">
+          <img class="avatar" src="logo.png" alt="Logo Vorlify">
+          <h2 class="handle">@vorlify</h2>
+          <p class="tagline">Tempat top up Roblox terpercaya dan termurah ada di sini.</p>
+          <div class="sosial">
+            <a href="https://wa.me/19515691979" target="_blank">WhatsApp</a>
+            <a href="https://www.tiktok.com/@vorlify" target="_blank">TikTok</a>
+            <a href="mailto:felixjbreal@gmail.com">Email</a>
+          </div>
+        </div>
 
-    $("form-login").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const { error } = await sb.auth.signInWithPassword({
-        email: $("email").value.trim(),
-        password: $("password").value,
-      });
-      if (error) {
-        $("pesan-login").hidden = false;
-        $("pesan-login").textContent = "Login gagal: " + error.message;
-        return;
-      }
-      masuk();
-    });
+        <div class="kategori">
+          <button class="kartu-kategori" data-halaman="topup" type="button">
+            <span class="kartu-ikon">🛒</span><span>Top Up Game</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="game" type="button">
+            <span class="kartu-ikon">🎮</span><span>Menu Game</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="pesanan" type="button">
+            <span class="kartu-ikon">📦</span><span>Pesanan Saya</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="deposit" type="button">
+            <span class="kartu-ikon">💳</span><span>Deposit Uang</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="tukar" type="button">
+            <span class="kartu-ikon">🪙</span><span>Tukar ke Koin Game</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="akun" type="button">
+            <span class="kartu-ikon">👤</span><span>Akun Saya</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="syarat" type="button">
+            <span class="kartu-ikon">📜</span><span>Syarat & Ketentuan</span><span class="titik">›</span>
+          </button>
+          <a class="kartu-kategori" href="https://whatsapp.com/channel/0029VbB14xgK5cDOX0SnFr0Y" target="_blank">
+            <span class="kartu-ikon">📢</span><span>Join Saluran</span><span class="titik">›</span>
+          </a>
+          <a class="kartu-kategori" href="https://whatsapp.com/channel/0029Vad26L0HwXbGxOEQzK0C" target="_blank">
+            <span class="kartu-ikon">⭐</span><span>Saluran Testimoni</span><span class="titik">›</span>
+          </a>
+        </div>
+      </section>
 
-    $("keluar").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      location.reload();
-    });
+      <section id="halaman-topup" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Top Up Game</h2>
+          <p class="sub">Pilih game, nominal, dan metode bayar, lalu kirim pesanan.</p>
+          <form id="form-order">
+            <label>Game
+              <select id="game" required>
+                <option value="Free Fire">Free Fire</option>
+                <option value="Roblox">Roblox</option>
+              </select>
+            </label>
+            <label><span id="id-label">ID Free Fire</span>
+              <input id="id-game" type="text" placeholder="Masukkan ID Free Fire" required>
+            </label>
+            <label>Nominal
+              <select id="nominal" required></select>
+            </label>
+            <label>Metode Pembayaran
+              <select id="metode" required></select>
+            </label>
+            <button type="submit" class="tombol-utama">Kirim Pesanan</button>
+          </form>
+          <p id="hasil-topup" class="hasil" hidden></p>
+          <button id="btn-lihat-pesanan" class="tombol-kecil" type="button" hidden>Buka Pesanan Saya</button>
+        </div>
+        <a href="https://wa.me/19515691979?text=Halo%20CS%2C%20saya%20mau%20tanya%20pesanan" class="tombol-cs" target="_blank">Hubungi CS</a>
+      </section>
 
-    // ===== TAB =====
-    function pilihTab(nama) {
-      const pesanan = nama === "pesanan";
-      $("daftar-pesanan").hidden = !pesanan;
-      $("daftar-deposit").hidden = pesanan;
-      $("tab-pesanan").classList.toggle("aktif", pesanan);
-      $("tab-deposit").classList.toggle("aktif", !pesanan);
-    }
-    $("tab-pesanan").addEventListener("click", () => pilihTab("pesanan"));
-    $("tab-deposit").addEventListener("click", () => pilihTab("deposit"));
+      <section id="halaman-pesanan" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Pesanan Saya</h2>
+          <p class="sub">Setelah transfer, upload bukti pada pesanan yang statusnya menunggu bukti.</p>
+          <div id="daftar-pesanan-saya" class="kategori"></div>
+        </div>
+      </section>
 
-    // ===== PESANAN =====
-    async function muatPesanan() {
-      const box = $("daftar-pesanan");
-      const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
-      if (error) { box.textContent = "Gagal memuat: " + error.message; return; }
-      if (!data.length) { box.innerHTML = '<p class="kecil">Belum ada pesanan.</p>'; return; }
+      <section id="halaman-game" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Menu Game</h2>
+          <p class="sub">Pilih game yang mau dimainkan.</p>
+          <div class="kategori">
+            <button class="kartu-kategori" data-halaman="werewolf" type="button">
+              <span class="kartu-ikon">🐺</span><span>Werewolf</span><span class="titik">›</span>
+            </button>
+            <button class="kartu-kategori" data-halaman="rpg" type="button">
+              <span class="kartu-ikon">⚔️</span><span>RPG</span><span class="titik">›</span>
+            </button>
+            <button class="kartu-kategori" data-halaman="fishing" type="button">
+              <span class="kartu-ikon">🎣</span><span>Fishing</span><span class="titik">›</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-      box.innerHTML = data.map((o) => {
-        let tombol = "";
-        if (o.status === "pending" || o.status === "bukti_masuk") {
-          tombol += `<button class="proses" data-aksi="order" data-status="approved" data-id="${o.id}">Proses</button>`;
-        }
-        if (o.status === "approved") {
-          tombol += `<button class="selesai" data-aksi="order" data-status="selesai" data-id="${o.id}">Selesai</button>`;
-        }
-        if (o.status !== "selesai" && o.status !== "declined") {
-          tombol += `<button class="tolak" data-aksi="order" data-status="declined" data-id="${o.id}">Tolak</button>`;
-        }
+      <section id="halaman-werewolf" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="game" type="button">‹ Menu Game</button>
+        <div class="kartu-besar halaman-kosong"><h2>Game Werewolf</h2><p>Segera hadir.</p></div>
+      </section>
+      <section id="halaman-rpg" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="game" type="button">‹ Menu Game</button>
+        <div class="kartu-besar halaman-kosong"><h2>Game RPG</h2><p>Segera hadir.</p></div>
+      </section>
+      <section id="halaman-fishing" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="game" type="button">‹ Menu Game</button>
+        <div class="kartu-besar halaman-kosong"><h2>Game Fishing</h2><p>Segera hadir.</p></div>
+      </section>
 
-        return `
-          <div class="pesanan-item">
-            <div><strong>${esc(o.game)} | ${esc(o.id_game)}</strong></div>
-            <div class="kecil">${rupiah(o.nominal)} | ${esc(o.nama)} | ${esc(o.metode_bayar || "-")}</div>
-            <div class="kecil">Kode ${kode(o.id)} | ${LABEL[o.status] || esc(o.status)}</div>
-            ${o.bukti_path ? `<button class="tombol-kecil" data-aksi="lihat-bukti" data-path="${esc(o.bukti_path)}" type="button">Lihat bukti</button>` : ""}
-            <div data-wrap></div>
-            <div class="aksi">${tombol}</div>
-          </div>`;
-      }).join("");
-    }
+      <section id="halaman-deposit" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Deposit Uang</h2>
+          <p class="sub">Minimal Rp 10.000. Saldo masuk setelah admin menyetujui pembayaranmu.</p>
+          <form id="form-deposit">
+            <label>Jumlah (Rp)
+              <input id="deposit-jumlah" type="number" min="10000" step="1000" value="10000" required>
+            </label>
+            <button type="submit" class="tombol-utama">Ajukan Deposit</button>
+          </form>
+          <p id="hasil-deposit" class="hasil" hidden></p>
+        </div>
+      </section>
 
-    // ===== DEPOSIT =====
-    async function muatDeposit() {
-      const box = $("daftar-deposit");
-      const { data, error } = await sb.from("deposits").select("*, profiles(username)").order("created_at", { ascending: false });
-      if (error) { box.textContent = "Gagal memuat: " + error.message; return; }
-      if (!data.length) { box.innerHTML = '<p class="kecil">Belum ada deposit.</p>'; return; }
+      <section id="halaman-tukar" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Tukar ke Koin Game</h2>
+          <div class="saldo">
+            <div>Saldo Rupiah<strong id="saldo-rupiah">Rp 0</strong></div>
+            <div>Koin Game<strong id="saldo-koin">0</strong></div>
+          </div>
+          <p class="sub">Kurs ditentukan admin. Sisa rupiah yang tidak cukup untuk 1 koin akan hangus.</p>
+          <form id="form-tukar">
+            <label>Jumlah rupiah yang ditukar (Rp)
+              <input id="tukar-jumlah" type="number" min="100" step="100" required>
+            </label>
+            <button type="submit" class="tombol-utama">Tukar</button>
+          </form>
+          <p id="hasil-tukar" class="hasil" hidden></p>
+        </div>
+      </section>
 
-      box.innerHTML = data.map((d) => `
-        <div class="pesanan-item">
-          <div><strong>${esc(d.profiles ? d.profiles.username : "-")}</strong></div>
-          <div class="kecil">${rupiah(d.jumlah)} | Kode ${kode(d.id)}</div>
-          <div class="kecil">${new Date(d.created_at).toLocaleString("id-ID")} | ${LABEL[d.status] || esc(d.status)}</div>
-          ${d.status === "pending" ? `
-          <div class="aksi">
-            <button class="setuju" data-aksi="setuju-deposit" data-id="${d.id}">Setujui</button>
-            <button class="tolak" data-aksi="tolak-deposit" data-id="${d.id}">Tolak</button>
-          </div>` : ""}
-        </div>`).join("");
-    }
+      <section id="halaman-akun" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Akun Saya</h2>
+          <p>Username: <strong id="akun-username">-</strong></p>
+          <p>Email: <strong id="akun-email">-</strong></p>
+          <p>Membership: <strong id="status-membership">-</strong></p>
+          <button id="btn-membership" class="tombol-utama" type="button">Beli Membership 1 Tahun (Rp 100.000)</button>
+          <p id="hasil-membership" class="hasil" hidden></p>
+        </div>
+      </section>
 
-    // ===== AKSI TOMBOL =====
-    document.addEventListener("click", async (e) => {
-      const b = e.target.closest("button[data-aksi]");
-      if (!b) return;
-      const aksi = b.dataset.aksi;
+      <section id="halaman-syarat" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Syarat & Ketentuan</h2>
+          <details>
+            <summary>Pembayaran</summary>
+            <p>Pembayaran wajib sesuai nominal pesanan. Pesanan diproses setelah pembayaran terkonfirmasi.</p>
+          </details>
+          <details>
+            <summary>Data pembeli</summary>
+            <p>Wajib memberikan ID atau username yang benar. Kesalahan data dari pembeli bukan tanggung jawab admin.</p>
+          </details>
+          <details>
+            <summary>Garansi 24 jam</summary>
+            <p>Jika pesanan belum dikirim dalam 24 jam setelah pembayaran terkonfirmasi, pembeli berhak memilih refund 100% atau bonus tambahan. Garansi tidak berlaku jika keterlambatan disebabkan kesalahan data pembeli.</p>
+          </details>
+          <details>
+            <summary>Refund & komplain</summary>
+            <p>Pembatalan tidak bisa dilakukan setelah pesanan diproses, kecuali sesuai garansi. Komplain wajib disertai bukti transaksi.</p>
+          </details>
+          <details>
+            <summary>Ketentuan Roblox</summary>
+            <p>Minimal pembelian 50 Robux. Transaksi melalui sistem Give. Pastikan username benar. Wajib 18+ dan A2F aktif.</p>
+          </details>
+        </div>
+      </section>
+    </main>
 
-      if (aksi === "lihat-bukti") {
-        const { data, error } = await sb.storage.from("bukti").createSignedUrl(b.dataset.path, 3600);
-        if (error) return alert("Gagal membuka bukti: " + error.message);
-        b.parentElement.querySelector("[data-wrap]").innerHTML =
-          `<a href="${data.signedUrl}" target="_blank"><img class="bukti-img" src="${data.signedUrl}" alt="Bukti transfer"></a>`;
-        return;
-      }
+    <footer><p>&copy; Vorlify Store</p></footer>
+  </div>
 
-      let res;
-      if (aksi === "order") {
-        res = await sb.from("orders").update({ status: b.dataset.status }).eq("id", b.dataset.id);
-      } else if (aksi === "setuju-deposit") {
-        res = await sb.rpc("setujui_deposit", { deposit_id: b.dataset.id });
-      } else if (aksi === "tolak-deposit") {
-        res = await sb.rpc("tolak_deposit", { deposit_id: b.dataset.id });
-      }
-
-      if (res && res.error) return alert("Gagal: " + res.error.message);
-      if (aksi === "order") muatPesanan();
-      else muatDeposit();
-    });
-
-    sb.auth.getSession().then(({ data }) => { if (data.session) masuk(); });
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
