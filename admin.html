@@ -3,17 +3,207 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin - Pesanan</title>
+  <title>Admin - Vorlify</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    .pesanan { background: #1d1d1d; border-radius: 10px; padding: 1rem; margin-bottom: 0.8rem; font-size: 0.9rem; }
-    .aksi { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
-    .aksi button { flex: 1; padding: 0.6rem; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
+    .aksi { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+    .aksi button {
+      flex: 1 1 30%;
+      padding: 0.6rem;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
     .setuju { background: #2a8; }
+    .proses { background: #4d7cff; }
+    .selesai { background: #7a5cff; }
     .tolak { background: #c33; }
-    .status { font-weight: bold; }
+    .kecil { color: var(--redup); font-size: 0.8rem; }
+    .bukti-img { width: 100%; border-radius: 12px; margin-top: 0.5rem; }
+    .daftar { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
   </style>
 </head>
 <body>
-  <header class="topbar"><h1>Admin Pesanan</h1><button id="keluar" hidden>Kelua
+  <header class="topbar">
+    <h1>ADMIN</h1>
+    <button id="keluar" class="tombol-kecil" type="button" hidden>Keluar</button>
+  </header>
+
+  <main>
+    <section id="login-box" class="kartu-besar">
+      <form id="form-login">
+        <label>Email <input id="email" type="email" required></label>
+        <label>Password <input id="password" type="password" required></label>
+        <button type="submit" class="tombol-utama">Masuk</button>
+      </form>
+      <p id="pesan-login" class="hasil" hidden></p>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="segmen">
+        <button id="tab-pesanan" class="aktif" type="button">Pesanan</button>
+        <button id="tab-deposit" type="button">Deposit</button>
+      </div>
+      <div id="daftar-pesanan" class="daftar"></div>
+      <div id="daftar-deposit" class="daftar" hidden></div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://qwwlygypjwzqlhpjftam.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Zn_BhDdvtDketAbcjeDwCQ_OepUWfHx";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    const rupiah = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const kode = (id) => String(id).slice(0, 8).toUpperCase();
+    const LABEL = {
+      pending: "Menunggu bukti",
+      bukti_masuk: "Bukti masuk",
+      approved: "Sedang diproses",
+      selesai: "Selesai",
+      declined: "Ditolak"
+    };
+
+    // ===== LOGIN =====
+    async function cekAdmin() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return false;
+      const { data } = await sb.from("profiles").select("role").eq("id", user.id).single();
+      return !!data && data.role === "admin";
+    }
+
+    async function masuk() {
+      if (!(await cekAdmin())) {
+        await sb.auth.signOut();
+        $("pesan-login").hidden = false;
+        $("pesan-login").textContent = "Akun ini bukan admin.";
+        return;
+      }
+      $("login-box").hidden = true;
+      $("panel").hidden = false;
+      $("keluar").hidden = false;
+      muatPesanan();
+      muatDeposit();
+    }
+
+    $("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value,
+      });
+      if (error) {
+        $("pesan-login").hidden = false;
+        $("pesan-login").textContent = "Login gagal: " + error.message;
+        return;
+      }
+      masuk();
+    });
+
+    $("keluar").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      location.reload();
+    });
+
+    // ===== TAB =====
+    function pilihTab(nama) {
+      const pesanan = nama === "pesanan";
+      $("daftar-pesanan").hidden = !pesanan;
+      $("daftar-deposit").hidden = pesanan;
+      $("tab-pesanan").classList.toggle("aktif", pesanan);
+      $("tab-deposit").classList.toggle("aktif", !pesanan);
+    }
+    $("tab-pesanan").addEventListener("click", () => pilihTab("pesanan"));
+    $("tab-deposit").addEventListener("click", () => pilihTab("deposit"));
+
+    // ===== PESANAN =====
+    async function muatPesanan() {
+      const box = $("daftar-pesanan");
+      const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+      if (error) { box.textContent = "Gagal memuat: " + error.message; return; }
+      if (!data.length) { box.innerHTML = '<p class="kecil">Belum ada pesanan.</p>'; return; }
+
+      box.innerHTML = data.map((o) => {
+        let tombol = "";
+        if (o.status === "pending" || o.status === "bukti_masuk") {
+          tombol += `<button class="proses" data-aksi="order" data-status="approved" data-id="${o.id}">Proses</button>`;
+        }
+        if (o.status === "approved") {
+          tombol += `<button class="selesai" data-aksi="order" data-status="selesai" data-id="${o.id}">Selesai</button>`;
+        }
+        if (o.status !== "selesai" && o.status !== "declined") {
+          tombol += `<button class="tolak" data-aksi="order" data-status="declined" data-id="${o.id}">Tolak</button>`;
+        }
+
+        return `
+          <div class="pesanan-item">
+            <div><strong>${esc(o.game)} | ${esc(o.id_game)}</strong></div>
+            <div class="kecil">${rupiah(o.nominal)} | ${esc(o.nama)} | ${esc(o.metode_bayar || "-")}</div>
+            <div class="kecil">Kode ${kode(o.id)} | ${LABEL[o.status] || esc(o.status)}</div>
+            ${o.bukti_path ? `<button class="tombol-kecil" data-aksi="lihat-bukti" data-path="${esc(o.bukti_path)}" type="button">Lihat bukti</button>` : ""}
+            <div data-wrap></div>
+            <div class="aksi">${tombol}</div>
+          </div>`;
+      }).join("");
+    }
+
+    // ===== DEPOSIT =====
+    async function muatDeposit() {
+      const box = $("daftar-deposit");
+      const { data, error } = await sb.from("deposits").select("*, profiles(username)").order("created_at", { ascending: false });
+      if (error) { box.textContent = "Gagal memuat: " + error.message; return; }
+      if (!data.length) { box.innerHTML = '<p class="kecil">Belum ada deposit.</p>'; return; }
+
+      box.innerHTML = data.map((d) => `
+        <div class="pesanan-item">
+          <div><strong>${esc(d.profiles ? d.profiles.username : "-")}</strong></div>
+          <div class="kecil">${rupiah(d.jumlah)} | Kode ${kode(d.id)}</div>
+          <div class="kecil">${new Date(d.created_at).toLocaleString("id-ID")} | ${LABEL[d.status] || esc(d.status)}</div>
+          ${d.status === "pending" ? `
+          <div class="aksi">
+            <button class="setuju" data-aksi="setuju-deposit" data-id="${d.id}">Setujui</button>
+            <button class="tolak" data-aksi="tolak-deposit" data-id="${d.id}">Tolak</button>
+          </div>` : ""}
+        </div>`).join("");
+    }
+
+    // ===== AKSI TOMBOL =====
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("button[data-aksi]");
+      if (!b) return;
+      const aksi = b.dataset.aksi;
+
+      if (aksi === "lihat-bukti") {
+        const { data, error } = await sb.storage.from("bukti").createSignedUrl(b.dataset.path, 3600);
+        if (error) return alert("Gagal membuka bukti: " + error.message);
+        b.parentElement.querySelector("[data-wrap]").innerHTML =
+          `<a href="${data.signedUrl}" target="_blank"><img class="bukti-img" src="${data.signedUrl}" alt="Bukti transfer"></a>`;
+        return;
+      }
+
+      let res;
+      if (aksi === "order") {
+        res = await sb.from("orders").update({ status: b.dataset.status }).eq("id", b.dataset.id);
+      } else if (aksi === "setuju-deposit") {
+        res = await sb.rpc("setujui_deposit", { deposit_id: b.dataset.id });
+      } else if (aksi === "tolak-deposit") {
+        res = await sb.rpc("tolak_deposit", { deposit_id: b.dataset.id });
+      }
+
+      if (res && res.error) return alert("Gagal: " + res.error.message);
+      if (aksi === "order") muatPesanan();
+      else muatDeposit();
+    });
+
+    sb.auth.getSession().then(({ data }) => { if (data.session) masuk(); });
+  </script>
+</body>
+</html>
