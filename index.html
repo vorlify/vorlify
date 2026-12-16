@@ -2,195 +2,254 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vorlify Store - Top Up</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vorlify Store</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <header class="topbar">
-    <h1>VORLIFY STORE</h1>
-    <a href="game.html" class="link-game">Main Game</a>
-  </header>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
 
-  <section class="hero">
-    <span class="badge">Proses cepat</span>
-    <h2>Top up Diamond & Robux,<br>tanpa ribet.</h2>
-    <p>Pilih game, pilih nominal, kirim pesanan. Admin kami proses setelah pembayaran.</p>
-  </section>
+  <section id="layar-auth" class="auth" hidden>
+    <div class="auth-kartu">
+      <h1 class="logo">VORLIFY</h1>
+      <p class="sub tengah">Top up game, deposit, dan koin dalam satu tempat.</p>
 
-  <main>
-    <section class="bagian">
-      <h2>Pilih Game</h2>
-      <p class="sub">Ketuk game untuk memilih.</p>
-
-      <div class="daftar-game">
-        <div class="game-kartu aktif" data-game="Free Fire">
-          <div class="game-ikon">🔥</div>
-          <strong>Free Fire</strong>
-          <small>Diamond</small>
-        </div>
-        <div class="game-kartu" data-game="Roblox">
-          <div class="game-ikon">🧱</div>
-          <strong>Roblox</strong>
-          <small>Robux</small>
-        </div>
+      <div class="segmen">
+        <button id="tab-login" class="aktif" type="button">Masuk</button>
+        <button id="tab-daftar" type="button">Daftar</button>
       </div>
-    </section>
 
-    <section class="kartu-besar">
-      <h2>Form Pesanan</h2>
-      <p class="sub">Isi data dengan benar. Kesalahan ID atau username menjadi tanggung jawab pembeli.</p>
-
-      <form id="form-order">
-        <label>Game
-          <select id="game" required>
-            <option value="Free Fire">Free Fire</option>
-            <option value="Roblox">Roblox</option>
-          </select>
-        </label>
-
-        <label id="label-id">ID Game
-          <input id="id-game" type="text" placeholder="Masukkan ID Free Fire" required>
-        </label>
-
-        <label>Nominal</label>
-        <div class="nominal-grid" id="nominal-grid"></div>
-        <input type="hidden" id="nominal" value="">
-
-        <label>Nama Kamu (opsional)
-          <input id="nama" type="text" placeholder="Nama pembeli">
-        </label>
-
-        <button type="submit" class="tombol-utama">Kirim Pesanan</button>
+      <form id="form-login">
+        <label>Email <input id="login-email" type="email" required></label>
+        <label>Password <input id="login-password" type="password" required></label>
+        <button type="submit" class="tombol-utama">Masuk</button>
       </form>
 
-      <p id="hasil" class="hasil" hidden></p>
-    </section>
+      <form id="form-daftar" hidden>
+        <label>Username <input id="daftar-username" type="text" minlength="3" required></label>
+        <label>Email <input id="daftar-email" type="email" required></label>
+        <label>Password (minimal 6 karakter) <input id="daftar-password" type="password" minlength="6" required></label>
+        <button type="submit" class="tombol-utama">Daftar</button>
+      </form>
 
-    <section class="bagian cara-bayar">
-      <h3>Ketentuan Roblox</h3>
-      <ol>
-        <li>Minimal pembelian 50 Robux.</li>
-        <li>Transaksi melalui sistem Give.</li>
-        <li>Pastikan username Roblox benar.</li>
-        <li>Wajib 18+ dan A2F aktif.</li>
-        <li>Tidak limit menerima Robux.</li>
-      </ol>
-    </section>
+      <p id="auth-pesan" class="hasil" hidden></p>
+    </div>
+  </section>
 
-    <section class="bagian cara-bayar">
-      <h3>Cara Pesan</h3>
-      <ol>
-        <li>Kirim pesanan lewat form di atas.</li>
-        <li>Admin akan memberikan rekening atau QRIS untuk pembayaran.</li>
-        <li>Pesanan diproses setelah pembayaran diterima.</li>
-      </ol>
-      <p class="sub">Wajib sabar, tidak perlu spam chat. Jika sudah selesai, kamu akan dikabari.</p>
-      <a href="https://wa.me/19515691979?text=Halo%20CS%2C%20saya%20mau%20tanya%20pesanan" class="tombol-cs" target="_blank">Hubungi CS</a>
-    </section>
+  <div id="layar-app" hidden>
+    <header class="topbar">
+      <button id="tombol-menu" class="ikon-btn" type="button" aria-label="Menu">☰</button>
+      <h1>VORLIFY</h1>
+      <span id="info-user" class="info-user"></span>
+    </header>
 
-    <section class="bagian">
-      <h3>Terms of Service</h3>
-      <details>
-        <summary>Pembayaran</summary>
-        <p>Pembayaran wajib sesuai nominal pesanan. Pesanan diproses setelah pembayaran terkonfirmasi. Pastikan bukti pembayaran valid.</p>
-      </details>
-      <details>
-        <summary>Data pembeli</summary>
-        <p>Wajib memberikan username atau ID yang benar. Kesalahan data dari pembeli bukan tanggung jawab admin.</p>
-      </details>
-      <details>
-        <summary>Garansi 24 jam</summary>
-        <p>Jika pesanan belum dikirim dalam 24 jam setelah pembayaran terkonfirmasi, pembeli berhak memilih refund 100% atau bonus tambahan. Garansi tidak berlaku jika keterlambatan disebabkan kesalahan data atau tindakan pembeli.</p>
-      </details>
-      <details>
-        <summary>Refund dan komplain</summary>
-        <p>Pembatalan tidak bisa dilakukan setelah pesanan diproses, kecuali sesuai ketentuan garansi. Komplain wajib disertai bukti transaksi.</p>
-      </details>
-      <details>
-        <summary>Ketentuan lain</summary>
-        <p>Dilarang melakukan penipuan atau manipulasi transaksi. Vorlify Store berhak menolak pesanan yang melanggar ketentuan.</p>
-      </details>
-    </section>
-  </main>
+    <nav id="drawer" class="drawer" hidden>
+      <p class="drawer-judul">Menu</p>
+      <button class="menu-item" data-halaman="beranda" type="button">Beranda</button>
+      <button class="menu-item" data-halaman="topup" type="button">Top Up Game</button>
+      <button class="menu-item" data-halaman="game" type="button">Menu Game</button>
+      <button class="menu-item" data-halaman="pesanan" type="button">Pesanan Saya</button>
+      <button class="menu-item" data-halaman="deposit" type="button">Deposit Uang</button>
+      <button class="menu-item" data-halaman="tukar" type="button">Tukar ke Koin Game</button>
+      <button class="menu-item" data-halaman="akun" type="button">Akun Saya</button>
+      <button class="menu-item" data-halaman="syarat" type="button">Syarat & Ketentuan</button>
+      <button id="tombol-keluar" class="menu-item keluar" type="button">Keluar</button>
+    </nav>
 
-  <footer><p>&copy; Vorlify Store</p></footer>
+    <main>
+      <section id="halaman-beranda" class="halaman">
+        <div class="profil">
+          <img class="avatar" src="logo.png" alt="Logo Vorlify">
+          <h2 class="handle">@vorlify</h2>
+          <p class="tagline">Tempat top up Roblox terpercaya dan termurah ada di sini.</p>
+          <div class="sosial">
+            <a href="https://wa.me/19515691979" target="_blank">WhatsApp</a>
+            <a href="https://www.tiktok.com/@vorlify" target="_blank">TikTok</a>
+            <a href="mailto:felixjbreal@gmail.com">Email</a>
+          </div>
+        </div>
 
-  <script>
-    // Daftar harga. Ubah angka harga di sini jika ada perubahan.
-    const DAFTAR = {
-      "Free Fire": {
-        label: "ID Free Fire",
-        placeholder: "Masukkan ID Free Fire",
-        opsi: [
-          { nama: "100 Diamond", harga: 13000 },
-          { nama: "150 Diamond", harga: 19000 },
-          { nama: "200 Diamond", harga: 25000 },
-          { nama: "250 Diamond", harga: 30500 },
-          { nama: "300 Diamond", harga: 36000 },
-          { nama: "350 Diamond", harga: 42000 },
-          { nama: "400 Diamond", harga: 47000 },
-          { nama: "450 Diamond", harga: 53000 },
-          { nama: "500 Diamond", harga: 59000 },
-          { nama: "1.000 Diamond", harga: 116000 },
-          { nama: "Membership MM 1ID 1X", harga: 22000 }
-        ]
-      },
-      "Roblox": {
-        label: "Username Roblox",
-        placeholder: "Masukkan username Roblox",
-        opsi: [
-          { nama: "50 Robux", harga: 8000 },
-          { nama: "100 Robux", harga: 16000 },
-          { nama: "200 Robux", harga: 31000 },
-          { nama: "300 Robux", harga: 48000 },
-          { nama: "400 Robux", harga: 64000 },
-          { nama: "500 Robux", harga: 80000 },
-          { nama: "1.000 Robux", harga: 160000 },
-          { nama: "2.000 Robux", harga: 320000 },
-          { nama: "3.000 Robux", harga: 480000 },
-          { nama: "4.000 Robux", harga: 640000 },
-          { nama: "5.000 Robux", harga: 800000 }
-        ]
-      }
-    };
+        <div class="kategori">
+          <button class="kartu-kategori" data-halaman="topup" type="button">
+            <span class="kartu-ikon">🛒</span><span>Top Up Game</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="game" type="button">
+            <span class="kartu-ikon">🎮</span><span>Menu Game</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="pesanan" type="button">
+            <span class="kartu-ikon">📦</span><span>Pesanan Saya</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="deposit" type="button">
+            <span class="kartu-ikon">💳</span><span>Deposit Uang</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="tukar" type="button">
+            <span class="kartu-ikon">🪙</span><span>Tukar ke Koin Game</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="akun" type="button">
+            <span class="kartu-ikon">👤</span><span>Akun Saya</span><span class="titik">›</span>
+          </button>
+          <button class="kartu-kategori" data-halaman="syarat" type="button">
+            <span class="kartu-ikon">📜</span><span>Syarat & Ketentuan</span><span class="titik">›</span>
+          </button>
+          <a class="kartu-kategori" href="https://whatsapp.com/channel/0029VbB14xgK5cDOX0SnFr0Y" target="_blank">
+            <span class="kartu-ikon">📢</span><span>Join Saluran</span><span class="titik">›</span>
+          </a>
+          <a class="kartu-kategori" href="https://whatsapp.com/channel/0029Vad26L0HwXbGxOEQzK0C" target="_blank">
+            <span class="kartu-ikon">⭐</span><span>Saluran Testimoni</span><span class="titik">›</span>
+          </a>
+        </div>
+      </section>
 
-    const selectGame = document.getElementById("game");
-    const kartuGame = document.querySelectorAll(".game-kartu");
-    const grid = document.getElementById("nominal-grid");
-    const inputNominal = document.getElementById("nominal");
-    const labelId = document.getElementById("label-id");
-    const inputId = document.getElementById("id-game");
+      <section id="halaman-topup" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Top Up Game</h2>
+          <p class="sub">Pilih game, nominal, dan metode bayar, lalu kirim pesanan.</p>
+          <form id="form-order">
+            <label>Game
+              <select id="game" required>
+                <option value="Free Fire">Free Fire</option>
+                <option value="Roblox">Roblox</option>
+              </select>
+            </label>
+            <label><span id="id-label">ID Free Fire</span>
+              <input id="id-game" type="text" placeholder="Masukkan ID Free Fire" required>
+            </label>
+            <label>Nominal
+              <select id="nominal" required></select>
+            </label>
+            <label>Metode Pembayaran
+              <select id="metode" required></select>
+            </label>
+            <button type="submit" class="tombol-utama">Kirim Pesanan</button>
+          </form>
+          <p id="hasil-topup" class="hasil" hidden></p>
+          <button id="btn-lihat-pesanan" class="tombol-kecil" type="button" hidden>Buka Pesanan Saya</button>
+        </div>
+        <a href="https://wa.me/19515691979?text=Halo%20CS%2C%20saya%20mau%20tanya%20pesanan" class="tombol-cs" target="_blank">Hubungi CS</a>
+      </section>
 
-    function tampilkanNominal(game) {
-      const data = DAFTAR[game];
-      labelId.firstChild.textContent = data.label + " ";
-      inputId.placeholder = data.placeholder;
-      grid.innerHTML = "";
-      data.opsi.forEach((o, i) => {
-        const item = document.createElement("label");
-        item.innerHTML = `<input type="radio" name="nominal-pilih" value="${o.harga}" ${i === 0 ? "checked" : ""}><span>${o.nama} - Rp ${o.harga.toLocaleString("id-ID")}</span>`;
-        grid.appendChild(item);
-      });
-      inputNominal.value = data.opsi[0].harga;
-    }
+      <section id="halaman-pesanan" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Pesanan Saya</h2>
+          <p class="sub">Setelah transfer, upload bukti pada pesanan yang statusnya menunggu bukti.</p>
+          <div id="daftar-pesanan-saya" class="kategori"></div>
+        </div>
+      </section>
 
-    grid.addEventListener("change", (e) => {
-      if (e.target.name === "nominal-pilih") inputNominal.value = e.target.value;
-    });
+      <section id="halaman-game" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Menu Game</h2>
+          <p class="sub">Pilih game yang mau dimainkan.</p>
+          <div class="kategori">
+            <button class="kartu-kategori" data-halaman="werewolf" type="button">
+              <span class="kartu-ikon">🐺</span><span>Werewolf</span><span class="titik">›</span>
+            </button>
+            <button class="kartu-kategori" data-halaman="rpg" type="button">
+              <span class="kartu-ikon">⚔️</span><span>RPG</span><span class="titik">›</span>
+            </button>
+            <button class="kartu-kategori" data-halaman="fishing" type="button">
+              <span class="kartu-ikon">🎣</span><span>Fishing</span><span class="titik">›</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-    function pilihGame(game) {
-      selectGame.value = game;
-      kartuGame.forEach((k) => k.classList.toggle("aktif", k.dataset.game === game));
-      tampilkanNominal(game);
-    }
+      <section id="halaman-werewolf" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="game" type="button">‹ Menu Game</button>
+        <div class="kartu-besar halaman-kosong"><h2>Game Werewolf</h2><p>Segera hadir.</p></div>
+      </section>
+      <section id="halaman-rpg" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="game" type="button">‹ Menu Game</button>
+        <div class="kartu-besar halaman-kosong"><h2>Game RPG</h2><p>Segera hadir.</p></div>
+      </section>
+      <section id="halaman-fishing" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="game" type="button">‹ Menu Game</button>
+        <div class="kartu-besar halaman-kosong"><h2>Game Fishing</h2><p>Segera hadir.</p></div>
+      </section>
 
-    kartuGame.forEach((k) => k.addEventListener("click", () => pilihGame(k.dataset.game)));
-    selectGame.addEventListener("change", () => pilihGame(selectGame.value));
+      <section id="halaman-deposit" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Deposit Uang</h2>
+          <p class="sub">Minimal Rp 10.000. Saldo masuk setelah admin menyetujui pembayaranmu.</p>
+          <form id="form-deposit">
+            <label>Jumlah (Rp)
+              <input id="deposit-jumlah" type="number" min="10000" step="1000" value="10000" required>
+            </label>
+            <button type="submit" class="tombol-utama">Ajukan Deposit</button>
+          </form>
+          <p id="hasil-deposit" class="hasil" hidden></p>
+        </div>
+      </section>
 
-    pilihGame("Free Fire");
-  </script>
-  <script src="script.js"></script>
+      <section id="halaman-tukar" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Tukar ke Koin Game</h2>
+          <div class="saldo">
+            <div>Saldo Rupiah<strong id="saldo-rupiah">Rp 0</strong></div>
+            <div>Koin Game<strong id="saldo-koin">0</strong></div>
+          </div>
+          <p class="sub">Kurs ditentukan admin. Sisa rupiah yang tidak cukup untuk 1 koin akan hangus.</p>
+          <form id="form-tukar">
+            <label>Jumlah rupiah yang ditukar (Rp)
+              <input id="tukar-jumlah" type="number" min="100" step="100" required>
+            </label>
+            <button type="submit" class="tombol-utama">Tukar</button>
+          </form>
+          <p id="hasil-tukar" class="hasil" hidden></p>
+        </div>
+      </section>
+
+      <section id="halaman-akun" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Akun Saya</h2>
+          <p>Username: <strong id="akun-username">-</strong></p>
+          <p>Email: <strong id="akun-email">-</strong></p>
+          <p>Membership: <strong id="status-membership">-</strong></p>
+          <button id="btn-membership" class="tombol-utama" type="button">Beli Membership 1 Tahun (Rp 100.000)</button>
+          <p id="hasil-membership" class="hasil" hidden></p>
+        </div>
+      </section>
+
+      <section id="halaman-syarat" class="halaman" hidden>
+        <button class="tombol-kecil kembali" data-halaman="beranda" type="button">‹ Beranda</button>
+        <div class="kartu-besar">
+          <h2>Syarat & Ketentuan</h2>
+          <details>
+            <summary>Pembayaran</summary>
+            <p>Pembayaran wajib sesuai nominal pesanan. Pesanan diproses setelah pembayaran terkonfirmasi.</p>
+          </details>
+          <details>
+            <summary>Data pembeli</summary>
+            <p>Wajib memberikan ID atau username yang benar. Kesalahan data dari pembeli bukan tanggung jawab admin.</p>
+          </details>
+          <details>
+            <summary>Garansi 24 jam</summary>
+            <p>Jika pesanan belum dikirim dalam 24 jam setelah pembayaran terkonfirmasi, pembeli berhak memilih refund 100% atau bonus tambahan. Garansi tidak berlaku jika keterlambatan disebabkan kesalahan data pembeli.</p>
+          </details>
+          <details>
+            <summary>Refund & komplain</summary>
+            <p>Pembatalan tidak bisa dilakukan setelah pesanan diproses, kecuali sesuai garansi. Komplain wajib disertai bukti transaksi.</p>
+          </details>
+          <details>
+            <summary>Ketentuan Roblox</summary>
+            <p>Minimal pembelian 50 Robux. Transaksi melalui sistem Give. Pastikan username benar. Wajib 18+ dan A2F aktif.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer><p>&copy; Vorlify Store</p></footer>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
